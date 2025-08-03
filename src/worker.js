@@ -32,13 +32,13 @@ onmessage = (e) => {
   if (e.data.command === "reset") {
     density = e.data.density; console.log(density)
     randomizeBoard(activeBuffer, density);
-    draw(ctx, activeBuffer);
+    draw(ctx, activeBuffer, false);
   }
 
   function render(time) {
     if (isRunning) {
-      draw(ctx, activeBuffer);
       calculateNextState(activeBuffer);
+      draw(ctx, activeBuffer, true);
       activeBuffer = activeBuffer === 0 ? 1 : 0;
       requestAnimationFrame(render);
     }
@@ -55,15 +55,36 @@ const randomizeBoard = (activeBuffer, density) => {
   }
 };
 
-const draw = (ctx, activeBuffer) => {
-  ctx.clearRect(0, 0, 512, 512);
-  for (let i = 0; i < 512; i++) {
-    for (let j = 0; j < 512; j++) {
-      if (buffer[activeBuffer][i][j] === 1) {
-        ctx.fillRect(i, j, 1, 1);
+const draw = (ctx, activeBuffer, diff = false) => {
+  const imageData = ctx.getImageData(0, 0, 512, 512);
+  const data = imageData.data;
+  const nextBuffer = activeBuffer === 0 ? 1 : 0;
+
+  for (let y = 0; y < 512; y++) {
+    for (let x = 0; x < 512; x++) {
+      const index = (y * 512 + x) * 4;
+      const current = buffer[activeBuffer][x][y];
+      const next = buffer[nextBuffer][x][y];
+
+      if (!diff && current === 1) {
+        data[index] = 255;     // Red
+        data[index + 1] = 0;
+        data[index + 2] = 0;
+        data[index + 3] = 255;
+      } else if (diff && current !== next) {
+        if (next === 1) {
+          data[index] = 255;
+          data[index + 1] = 0;
+          data[index + 2] = 0;
+          data[index + 3] = 255;
+        } else {
+          data[index + 3] = 0; // Transparent = clear
+        }
       }
     }
   }
+
+  ctx.putImageData(imageData, 0, 0);
 };
 
 const calculateNextState = (activeBuffer) => {

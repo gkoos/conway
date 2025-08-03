@@ -4,7 +4,8 @@
   "main": "index.js",
   "license": "MIT",
   "scripts": {
-    "start": "browser-sync src/ -w"
+    "start": "browser-sync src/ -w",
+    "deploy": "firebase deploy --only hosting"
   },
   "devDependencies": {
     "browser-sync": "^2.27.11"
